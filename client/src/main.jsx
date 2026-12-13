@@ -10,6 +10,7 @@ import React, {
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Link,
@@ -46,6 +47,7 @@ import "./style.css";
 import { cache, request, useData, preview, date } from "./api";
 const Desk = lazy(() => import("./Desk")),
   Pass = lazy(() => import("./Ticket"));
+const Router = preview ? HashRouter : BrowserRouter;
 const Context = createContext();
 const useApp = () => useContext(Context);
 const form = (e) => {
@@ -75,11 +77,15 @@ function Hero() {
   const el = useRef(),
     reduce = useReducedMotion(),
     [visible, set] = state(false);
-  const capable =
-    !reduce &&
-    innerWidth > 800 &&
-    (navigator.hardwareConcurrency || 4) >= 4 &&
-    !!window.WebGL2RenderingContext;
+  const capable = React.useMemo(
+    () =>
+      !reduce &&
+      innerWidth > 800 &&
+      (navigator.hardwareConcurrency || 4) >= 4 &&
+      !!window.WebGL2RenderingContext &&
+      !!document.createElement("canvas").getContext("webgl2"),
+    [reduce],
+  );
   effect(() => {
     if (!capable) return;
     const o = new IntersectionObserver(([e]) => set(e.isIntersecting));
@@ -112,7 +118,13 @@ function Hero() {
           <Link className="primary" to="/explore">
             Explore events <ArrowUpRight />
           </Link>
-          <a href="#clubs">
+          <a
+            href="#clubs"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("clubs")?.scrollIntoView();
+            }}
+          >
             Meet the clubs <ArrowRight size={17} />
           </a>
         </div>
@@ -271,6 +283,7 @@ function Landing() {
   );
 }
 function Explore() {
+  const location = useLocation();
   const [filters, set] = state({
       club: new URLSearchParams(location.search).get("club") || "",
       upcoming: "1",
@@ -698,7 +711,17 @@ function App() {
             <NavLink to="/explore">Explore</NavLink>
             <NavLink to="/tickets">My events</NavLink>
             {admin && <NavLink to="/desk">Organizer</NavLink>}
-            <a href="/#clubs">Clubs</a>
+            <Link
+              to="/#clubs"
+              onClick={() =>
+                setTimeout(
+                  () => document.getElementById("clubs")?.scrollIntoView(),
+                  150,
+                )
+              }
+            >
+              Clubs
+            </Link>
           </div>
           <div className="row actions">
             <button aria-label="Toggle theme" onClick={() => set(!dark)}>
@@ -787,9 +810,9 @@ createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <QueryClientProvider client={cache}>
       <MotionConfig reducedMotion="user">
-        <BrowserRouter>
+        <Router>
           <App />
-        </BrowserRouter>
+        </Router>
       </MotionConfig>
     </QueryClientProvider>
   </React.StrictMode>,
