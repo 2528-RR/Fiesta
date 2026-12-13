@@ -1,4 +1,4 @@
-const { Schema, model } = require("mongoose");
+const { Schema } = require("mongoose");
 const ref = (ref, required = true) => ({
   type: Schema.Types.ObjectId,
   ref,
@@ -15,7 +15,7 @@ const college = str;
 const make = (name, fields, indexes = [], options = {}) => {
   const schema = new Schema(fields, { timestamps: true, ...options });
   for (const [keys, opts] of indexes) schema.index(keys, opts);
-  return model(name, schema);
+  return require("mongoose").model(name, schema);
 };
 const ttl = (days) => [{ createdAt: 1 }, { expireAfterSeconds: 86400 * days }];
 const unique = (keys) => [keys, { unique: true }];
@@ -52,7 +52,7 @@ const ClubMember = make(
   {
     club: ref("Club"),
     user: ref("User"),
-    role: choice("leader co_leader member", "member"),
+    role: choice("leader co_leader member requested invited", "member"),
     addedBy: ref("User"),
     joinedAt: { type: Date, default: Date.now },
   },
@@ -70,7 +70,13 @@ const capacity = {
   required: true,
   validate: Number.isInteger,
 };
-const Venue = make("Venue", { name: str, capacity, location: str, college });
+const Venue = make("Venue", {
+  revision: Number,
+  name: str,
+  capacity,
+  location: str,
+  college,
+});
 const date = { type: Date, required: true };
 const Event = make(
   "Event",
@@ -84,6 +90,7 @@ const Event = make(
     startTime: date,
     endTime: date,
     capacity,
+    revision: Number,
     seatsTaken: { type: Number, min: 0, default: 0 },
     fee: { type: Number, min: 0, default: 0 },
     registrationDeadline: date,
@@ -102,6 +109,8 @@ const Registration = make(
     qrToken: { type: String, select: false },
     checkedIn: { type: Boolean, default: false },
     checkedInAt: Date,
+    queuedAt: Date,
+    reminded: [String],
     paymentStatus: choice("pending paid waived refunded", "pending"),
   },
   [unique({ event: 1, user: 1 }), [{ event: 1, status: 1, createdAt: 1 }]],
@@ -162,6 +171,8 @@ const EmailJob = make(
     attempts: { type: Number, default: 0 },
     error: String,
     completedAt: Date,
+    registration: ref("Registration", false),
+    lease: Date,
   },
   [
     [{ status: 1, priority: 1, sendAfter: 1 }],
