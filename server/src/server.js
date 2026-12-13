@@ -7,6 +7,7 @@ async function start() {
     serverSelectionTimeoutMS: 15000,
   });
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
+  require("./jobs").start();
   const server = app.listen(env.PORT, () => console.log("Fiesta ready"));
   for (const signal of ["SIGTERM", "SIGINT"])
     process.once(signal, () => server.close(() => mongoose.disconnect()));

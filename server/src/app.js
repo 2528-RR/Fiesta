@@ -33,11 +33,10 @@ api.use(
     if (req.method !== "GET" && req.method !== "HEAD") {
       if (req.headers.origin && req.headers.origin !== env.CLIENT_ORIGIN)
         fail(403, "ORIGIN", "Origin rejected");
-      if (!req.is("application/json"))
+      if (!req.is("application/json") && req.path !== "/poster")
         fail(415, "CONTENT_TYPE", "Use application/json");
     }
-    if (!["/audit", "/memberships"].includes(req.path))
-      z.strictObject({}).parse(req.query);
+    if (req.path.startsWith("/auth/")) z.strictObject({}).parse(req.query);
     next();
   },
   express.json({ limit: "16kb" }),
@@ -47,6 +46,7 @@ api.use(
     req.user ? String(req.user._id) : ipKeyGenerator(req.ip),
   ),
 );
+
 const credentials = z.strictObject({
   email: z.string().trim().toLowerCase().max(254).email(),
   password: z
@@ -130,6 +130,7 @@ api.get(
   requireAuth,
   list(ClubMember, (req) => ({ user: req.user._id })),
 );
+require("./campus")(api, ok, limit);
 app.use(() => fail(404, "NOT_FOUND", "Route not found"));
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
