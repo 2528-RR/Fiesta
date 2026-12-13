@@ -1,7 +1,7 @@
 // Local, disposable development server. No Atlas credentials or SMTP required.
 if (process.env.NODE_ENV === "production") throw Error("Development only");
 const { MongoMemoryReplSet } = require("mongodb-memory-server");
-const { execFileSync } = require("child_process");
+
 async function boot() {
   const repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const password = require("crypto").randomBytes(12).toString("hex");
@@ -17,9 +17,7 @@ async function boot() {
     SMTP_USER: "",
     SMTP_PASS: "",
   });
-  execFileSync(process.execPath, [require.resolve("./seed")], {
-    stdio: "inherit",
-  });
+  await require("./seed")();await require("mongoose").disconnect();
   console.log(
     "Local demo only. user0@example.org (admin) or user8@example.org (student). Password:",
     password,
@@ -31,3 +29,4 @@ boot().catch(() => {
   console.error("Development setup failed");
   process.exit(1);
 });
+

@@ -144,9 +144,11 @@ async function seed() {
   });
   console.log("Seeded 203 accounts, five clubs and 30 events");
 }
-seed()
+module.exports=seed;
+if(require.main===module)seed()
   .catch((e) => {
     console.error(e.message);
     process.exitCode = 1;
   })
   .finally(() => db.disconnect());
+
