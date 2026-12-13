@@ -1,3 +1,5 @@
+/** @jest-environment ./test/environment.js */
+jest.mock("mongoose", () => global.fiestaMongoose);
 Object.assign(process.env, {
   NODE_ENV: "test",
   JWT_SECRET: require("crypto").randomBytes(32).toString("hex"),
@@ -19,7 +21,7 @@ jest.setTimeout(180000);
 let db;
 beforeAll(async () => {
   db = await MongoMemoryServer.create();
-  await mongoose.connect(db.getUri());
+  await mongoose.connect(db.getUri(), { serverSelectionTimeoutMS: 5000 });
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 });
 afterAll(async () => {
@@ -99,4 +101,14 @@ test("club role isolation and unique leadership", async () => {
   expect(next).toHaveBeenCalledTimes(1);
   req.params.clubId = String(id());
   await expect(gate(req, {}, next)).rejects.toThrow("Access denied");
+});
+
+test("maintenance server reports its state and rejects account traffic", async () => {
+  const maintenance = require("../src/status")();
+  const result = await request(maintenance).get("/health").expect(200);
+  expect(result.body.data.database).toBe("disconnected");
+  await request(maintenance)
+    .post(auth + "register")
+    .send(login)
+    .expect(503);
 });
