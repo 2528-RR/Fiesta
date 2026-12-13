@@ -13,6 +13,10 @@ const env = z
     JWT_SECRET: z.string().min(32),
     COLLEGE: z.string().trim().min(1).max(200),
     MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\/.+/),
+    CLOUDINARY_URL: z.string().url().optional(),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    SMTP_FROM: z.string().email().optional(),
     EMAIL_DOMAIN: z.string().trim().toLowerCase().default(""),
     EMAIL_DAILY_LIMIT: z.coerce.number().int().min(0).max(300).default(250),
   })
