@@ -8,7 +8,10 @@
     "start": "node src/server.js",
     "format": "prettier --write src test",
     "lint": "eslint src test",
-    "bootstrap": "node src/services/bootstrap.js"
+    "bootstrap": "node src/services/bootstrap.js",
+    "seed": "node src/seed.js",
+    "backup": "node src/backup.js",
+    "demo": "node src/dev.js"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +22,7 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -27,6 +31,10 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.4",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.6",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
