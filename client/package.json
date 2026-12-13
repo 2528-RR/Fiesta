@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "vite build",
     "dev": "vite",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "preview:static": "node preview.mjs"
   },
   "keywords": [],
   "author": "",
