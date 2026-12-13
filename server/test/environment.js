@@ -3,7 +3,7 @@ const { TestEnvironment } = require("jest-environment-node");
 class DatabaseEnvironment extends TestEnvironment {
   async setup() {
     await super.setup();
-    this.global.fiestaMongoose = require("mongoose");
+    this.global.fiestaMongoose = new (require("mongoose").Mongoose)();
   }
 }
 module.exports = DatabaseEnvironment;
