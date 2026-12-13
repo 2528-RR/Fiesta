@@ -9,7 +9,7 @@ async function bootstrap(email, college) {
     const user = await User.findOneAndUpdate(
       { email: normalized, college, isActive: true, role: "member" },
       { $set: { role: "super_admin" } },
-      { new: true, session },
+      { returnDocument: "after", session },
     );
     if (!user) throw Error("No matching member");
     await AuditLog.create(
