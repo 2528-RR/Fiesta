@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/api/:path*","destination":"https://fiesta-college-api-2528.onrender.com/api/:path*"},{"source":"/health","destination":"https://fiesta-college-api-2528.onrender.com/health"},{"source":"/(.*)","destination":"/index.html"}]}
+{"rewrites":[{"source":"/api/:path*","destination":"https://fiesta-college-api.onrender.com/api/:path*"},{"source":"/health","destination":"https://fiesta-college-api.onrender.com/health"},{"source":"/(.*)","destination":"/index.html"}]}
