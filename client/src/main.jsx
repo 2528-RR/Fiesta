@@ -128,6 +128,7 @@ function Hero() {
             Meet the clubs <ArrowRight size={17} />
           </a>
         </div>
+        {!navigator.userAgent.includes('RaghavaMobile/') && <a href="https://portfolio-one-black-39.vercel.app/android/Fiesta.apk" style={{display:'inline-block',fontSize:14,fontWeight:600,color:'inherit',padding:'10px 0',textDecoration:'underline'}}>Download Android app ↓</a>}
       </motion.div>
       <div ref={el} className="scene" aria-hidden="true">
         {capable ? (
